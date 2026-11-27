@@ -4293,6 +4293,12 @@ struct clip_model_loader {
                     model.mm_img_end        = get_tensor(TN_MM_IMG_END);
                     model.image_newline     = get_tensor(TN_IMAGE_NEWLINE);
                     model.view_seperator    = get_tensor(TN_IMAGE_SEPERATOR, false);
+                    // The host resampler copies this tensor into an F32 matrix.
+                    if (!model.position_embeddings || model.position_embeddings->type != GGML_TYPE_F32 ||
+                            !ggml_is_matrix(model.position_embeddings)) {
+                        throw std::runtime_error(string_format("%s: HunyuanVL requires an F32 matrix for %s",
+                                                               __func__, string_format(TN_POS_EMBD, prefix).c_str()));
+                    }
                 } break;
             case PROJECTOR_TYPE_JANUS_PRO:
                 {
