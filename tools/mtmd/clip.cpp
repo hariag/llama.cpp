@@ -2964,23 +2964,24 @@ struct clip_model_loader {
             case PROJECTOR_TYPE_MLP:
             case PROJECTOR_TYPE_MLP_NORM:
                 {
-                    // LLaVA projection
-                    model.mm_0_w = get_tensor(string_format(TN_LLAVA_PROJ, 0, "weight"), false);
-                    model.mm_0_b = get_tensor(string_format(TN_LLAVA_PROJ, 0, "bias"), false);
-                    // Yi-type llava
-                    model.mm_1_w = get_tensor(string_format(TN_LLAVA_PROJ, 1, "weight"), false);
-                    model.mm_1_b = get_tensor(string_format(TN_LLAVA_PROJ, 1, "bias"), false);
-                    // missing in Yi-type llava
-                    model.mm_2_w = get_tensor(string_format(TN_LLAVA_PROJ, 2, "weight"), false);
-                    model.mm_2_b = get_tensor(string_format(TN_LLAVA_PROJ, 2, "bias"), false);
-                    // Yi-type llava
-                    model.mm_3_w = get_tensor(string_format(TN_LLAVA_PROJ, 3, "weight"), false);
-                    model.mm_3_b = get_tensor(string_format(TN_LLAVA_PROJ, 3, "bias"), false);
-                    model.mm_4_w = get_tensor(string_format(TN_LLAVA_PROJ, 4, "weight"), false);
-                    model.mm_4_b = get_tensor(string_format(TN_LLAVA_PROJ, 4, "bias"), false);
+                    if (!model.patch_embeddings_0) {
+                        throw std::runtime_error(string_format("%s: LLaVA requires %s", __func__, TN_PATCH_EMBD));
+                    }
+                    model.mm_0_w = get_tensor(string_format(TN_LLAVA_PROJ, 0, "weight"));
+                    model.mm_0_b = get_tensor(string_format(TN_LLAVA_PROJ, 0, "bias"));
+                    model.mm_3_w = get_tensor(string_format(TN_LLAVA_PROJ, 3, "weight"),
+                                             model.proj_type == PROJECTOR_TYPE_MLP_NORM);
                     if (model.mm_3_w) {
                         // TODO: this is a hack to support Yi-type llava
                         model.proj_type = PROJECTOR_TYPE_MLP_NORM;
+                        model.mm_1_w = get_tensor(string_format(TN_LLAVA_PROJ, 1, "weight"));
+                        model.mm_1_b = get_tensor(string_format(TN_LLAVA_PROJ, 1, "bias"));
+                        model.mm_3_b = get_tensor(string_format(TN_LLAVA_PROJ, 3, "bias"));
+                        model.mm_4_w = get_tensor(string_format(TN_LLAVA_PROJ, 4, "weight"));
+                        model.mm_4_b = get_tensor(string_format(TN_LLAVA_PROJ, 4, "bias"));
+                    } else {
+                        model.mm_2_w = get_tensor(string_format(TN_LLAVA_PROJ, 2, "weight"));
+                        model.mm_2_b = get_tensor(string_format(TN_LLAVA_PROJ, 2, "bias"));
                     }
                     model.image_newline = get_tensor(TN_IMAGE_NEWLINE, false);
                 } break;
